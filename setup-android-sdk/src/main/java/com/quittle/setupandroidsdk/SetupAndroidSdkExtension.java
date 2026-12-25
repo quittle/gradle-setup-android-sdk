@@ -13,9 +13,9 @@ import java.util.Set;
 public class SetupAndroidSdkExtension {
     /**
      * The default version of Android SDK Tools to download and use.
-     * Currently is {@code Revision 26.1.1 (September 2017)}
+     * Currently command-line tools {@code 9.0}, the last release that runs on JDK 11.
      */
-    public static final String DEFAULT_SDK_TOOLS_VERSION = "6609375_latest";
+    public static final String DEFAULT_SDK_TOOLS_VERSION = "9477386_latest";
 
     /**
      * The version of Android SDK Tools to download and use. Defaults to
