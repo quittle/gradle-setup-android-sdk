@@ -4,7 +4,7 @@
 
 set -ex
 
-SDK_MANAGER='./example-android-project/build/android-sdk-root/tools/bin/sdkmanager'
+SDK_MANAGER='./example-android-project/build/android-sdk-root/cmdline-tools/latest/bin/sdkmanager'
 APK_ANALYZER='./example-android-project/build/android-sdk-root/cmdline-tools/1.0/bin/apkanalyzer'
 DEBUG_APK='./example-android-project/build/outputs/apk/debug/example-android-project-debug.apk'
 LOCAL_PROPERTIES='./example-android-project/local.properties'
@@ -78,7 +78,7 @@ assert_file_does_not_exist $LOCAL_PROPERTIES
 # Default sdkmanager
 ./gradlew -p example-android-project assemble
 assert_file_exists $LOCAL_PROPERTIES
-assert_sdkmanager_hash '42e587cd6795924403943856f8d5d62200272cc121ae89e5c91681967449c6e0'
+assert_sdkmanager_hash 'e4c60d8de64e1b32acfc9c366fccb45180273be024bf4119c2dda3ffda28691c'
 assert_app_contains_native_code
 
 # Overridden tools version. No older version of the tools current exist such that sdkmanager's hash changed
