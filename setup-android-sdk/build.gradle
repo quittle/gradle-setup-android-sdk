@@ -55,7 +55,7 @@ publishing {
 pluginBundle {
     website = 'https://github.com/quittle/gradle-setup-android-sdk'
     vcsUrl = 'https://github.com/quittle/gradle-setup-android-sdk'
-    tags = ['android', 'android sdk', 'installer']
+    tags = ['android', 'android-sdk', 'installer']
 }
 
 dependencies {
