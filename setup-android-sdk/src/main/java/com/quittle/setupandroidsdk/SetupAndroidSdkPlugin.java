@@ -101,7 +101,7 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
      * @return The OS-dependent location of the sdkmanager tool or {@code null} if no appropriate file was found.
      */
     private static File getSdkManager(final File sdkDir) {
-        for (final String relativePath : new String[] {"cmdline-tools/bin/sdkmanager", "tools/bin/sdkmanager"}){
+        for (final String relativePath : new String[] {"cmdline-tools/latest/bin/sdkmanager", "cmdline-tools/bin/sdkmanager", "tools/bin/sdkmanager"}){
             final File file;
             if (Os.isFamily(Os.FAMILY_UNIX) || Os.isFamily(Os.FAMILY_MAC)) {
                 file = new File(sdkDir, relativePath);
@@ -173,7 +173,7 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
             while ((entry = zis.getNextEntry()) != null) {
                 final String fileName = entry.getName();
                 logger.debug("Downloading " + fileName);
-                final File curFile = new File(sdkRoot, fileName);
+                final File curFile = new File(sdkRoot, "cmdline-tools/latest/" + fileName.substring(fileName.indexOf('/') + 1));
                 if (entry.isDirectory()) {
                     curFile.mkdirs();
                 } else {
@@ -259,6 +259,7 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
         logger.debug("Installing SDK with command: " + command);
         final ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectErrorStream(true);
+        final List<String> output = new ArrayList<>();
         final int exitCode;
         try {
             final Process process = pb.start();
@@ -269,7 +270,10 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
             } else {
                 process.getOutputStream().close();
             }
-            write(process.getInputStream(), logger::debug);
+            write(process.getInputStream(), line -> {
+                output.add(line);
+                logger.lifecycle(line);
+            });
             exitCode = process.waitFor();
         } catch (final IOException | InterruptedException e) {
             throw new TaskInstantiationException("sdkmanager failed to run successfully", e);
@@ -277,6 +281,9 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
 
         if (exitCode != 0) {
             throw new TaskInstantiationException("Unable to run sdkmanager successfully. Exit code: " + exitCode);
+        }
+        if (output.stream().anyMatch(line -> line.contains("Failed to find package"))) {
+            throw new TaskInstantiationException("sdkmanager did not install all requested packages: " + packages);
         }
     }
 
