@@ -78,6 +78,7 @@ assert_file_does_not_exist $LOCAL_PROPERTIES
 # Default sdkmanager
 ./gradlew -p example-android-project assemble
 assert_file_exists $LOCAL_PROPERTIES
+assert_file_exists $LICENSES_FILE
 assert_sdkmanager_hash 'e4c60d8de64e1b32acfc9c366fccb45180273be024bf4119c2dda3ffda28691c'
 assert_app_contains_native_code
 

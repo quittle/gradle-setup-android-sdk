@@ -252,20 +252,41 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
                                    final File sdkManager,
                                    final Collection<String> packages,
                                    final boolean shouldAutoAcceptLicenses) {
+        if (shouldAutoAcceptLicenses) {
+            // Accept every license up front, not just those for the packages installed below.
+            // The Android Gradle plugin downloads some packages itself (e.g. build-tools and
+            // platforms) and fails if their licenses have not already been accepted.
+            runSdkManager(logger, Arrays.asList(
+                    sdkManager.getAbsolutePath(),
+                    "--sdk_root=" + sdkRoot.getAbsolutePath(),
+                    "--licenses"), true);
+        }
         final List<String> command = new ArrayList<>();
         command.add(sdkManager.getAbsolutePath());
         command.add("--sdk_root=" + sdkRoot.getAbsolutePath());
         command.addAll(packages);
         logger.debug("Installing SDK with command: " + command);
+        final List<String> output = runSdkManager(logger, command, false);
+        if (output.stream().anyMatch(line -> line.contains("Failed to find package"))) {
+            throw new TaskInstantiationException("sdkmanager did not install all requested packages: " + packages);
+        }
+    }
+
+    private static List<String> runSdkManager(final Logger logger,
+                                              final List<String> command,
+                                              final boolean acceptLicenses) {
         final ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectErrorStream(true);
         final List<String> output = new ArrayList<>();
         final int exitCode;
         try {
             final Process process = pb.start();
-            if (shouldAutoAcceptLicenses) {
+            if (acceptLicenses) {
                 try (final OutputStream os = process.getOutputStream()) {
-                    os.write('y');
+                    // sdkmanager prompts once per license, so answer repeatedly.
+                    for (int i = 0; i < 100; i++) {
+                        os.write("y\n".getBytes(StandardCharsets.UTF_8));
+                    }
                 }
             } else {
                 process.getOutputStream().close();
@@ -282,9 +303,7 @@ public class SetupAndroidSdkPlugin implements Plugin<Project> {
         if (exitCode != 0) {
             throw new TaskInstantiationException("Unable to run sdkmanager successfully. Exit code: " + exitCode);
         }
-        if (output.stream().anyMatch(line -> line.contains("Failed to find package"))) {
-            throw new TaskInstantiationException("sdkmanager did not install all requested packages: " + packages);
-        }
+        return output;
     }
 
     /**
