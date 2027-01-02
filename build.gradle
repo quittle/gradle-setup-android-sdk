@@ -1,0 +1,4 @@
+// Intentionally empty. Dependabot's Gradle support requires a build.gradle
+// in the directory it scans, so this file lets the root Dependabot entry
+// cover gradle/wrapper/gradle-wrapper.properties. Builds run with
+// ./gradlew -p <subproject> and do not evaluate this file.
